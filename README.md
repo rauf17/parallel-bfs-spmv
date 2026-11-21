@@ -14,7 +14,7 @@ Project proposal in progress. No implementation committed yet.
 
 | Member | Contributions |
 |---|---|
-| Abdul Rauf | Proposal drafting (paper understanding, scope, contribution, implementation plan). Edge list reader, CSR and CSC builder, sequential push baseline, OpenMP push kernel with per-thread buffers and atomics, correctness tests on small and random graphs, switch threshold tuning |
-| Saleh Mubashar | Evaluation plan and references. Queue-based BFS oracle and level checker, OpenMP pull kernel with frontier bitmap, direction switch with reductions, timing harness and bandwidth measurement on the benchmark machine, static vs dynamic schedule study |
+| Abdul Rauf | Proposal drafting (paper understanding, scope, contribution, implementation plan). Edge list reader, CSR and CSC builder, sequential push baseline, random graph generator, OpenMP push kernel with per-thread buffers and atomics, correctness tests on small and random graphs, switch threshold tuning |
+| Saleh Mubashar | Evaluation plan and references. Queue-based BFS oracle and level checker, OpenMP pull kernel with frontier bitmap, direction switch with reductions, power-law graph generator, timing harness and bandwidth measurement on the benchmark machine, static vs dynamic schedule study |
 
 Both members review every part of the project.

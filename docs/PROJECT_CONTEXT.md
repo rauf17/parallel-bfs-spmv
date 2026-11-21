@@ -18,8 +18,8 @@ This is the CS3006 Parallel and Distributed Computing project, Milestone 2 (proj
 
 | Member | Owns |
 |---|---|
-| Abdul Rauf | Proposal sections 1 to 4. Edge list reader, CSR and CSC builder, sequential push baseline, OpenMP push kernel with per-thread buffers and atomics, correctness tests on small and random graphs, switch threshold tuning |
-| Saleh Mubashar | Proposal sections 5 and 6. Queue-based BFS oracle and level checker, OpenMP pull kernel with frontier bitmap, direction switch with reductions for m_f, m_u and n_f, timing harness and bandwidth measurement, static vs dynamic schedule study |
+| Abdul Rauf | Proposal sections 1 to 4. Edge list reader, CSR and CSC builder, sequential push baseline, random graph generator, OpenMP push kernel with per-thread buffers and atomics, correctness tests on small and random graphs, switch threshold tuning |
+| Saleh Mubashar | Proposal sections 5 and 6. Queue-based BFS oracle and level checker, OpenMP pull kernel with frontier bitmap, direction switch with reductions for m_f, m_u and n_f, power-law graph generator, timing harness and bandwidth measurement, static vs dynamic schedule study |
 
 Both members must be able to explain every section and every part of the code at the defense. Splitting the work does not mean only knowing your own part.
 
@@ -50,7 +50,8 @@ Our contribution is the OpenMP design of push, pull and the switch on CSR and CS
 
 - Commits: small, clean, one logical change per commit. Plain English subject line in the imperative mood, under 72 characters. No Co-Authored-By line and no mention of AI in any commit message.
 - Never rewrite or amend a pushed commit.
-- Do not commit data files, executables, object files, the source/ folder, zip files or .env files.
+- Do not commit executables, object files, the source/ folder, zip files or .env files.
+- Data: only the 6-vertex hand-checkable test graph is committed, as data/graph6.txt. Generated graphs (random and power-law) stay out of git. Rebuild them with the generators in scripts/, using the seed written in the run script so both members get the same graph, and record each graph's vertex and edge counts in results/.
 - Every timing number must come from our own runs on the benchmark machine. Do not copy numbers from the paper or from any repository.
 - Keep prose in plain black text. American spelling. No hyphens joining words in prose.
 - If you use an AI assistant to write code or text, disclose it in the report (guide, Section 12), keep the prompts you used, and be able to explain every line you submit.
@@ -60,13 +61,26 @@ Our contribution is the OpenMP design of push, pull and the switch on CSR and CS
 
 - README.md: project overview, team and contributions
 - docs/PROJECT_CONTEXT.md: this file
-- docs/ (later): the proposal PDF and the slides
-- src/, data/, scripts/, results/ (later): the code, test graphs, run scripts and measured output
+- docs/proposal_draft.docx: the proposal draft. The final proposal PDF and the slides come later.
+- src/ (later): the code, one owner per file. A change to common.h needs agreement from both members.
+  - common.h: shared types and function declarations (graph arrays, frontier list and bitmap, kernel signatures). Owner: Abdul Rauf
+  - graph.cpp: edge list reader and CSR and CSC builder. Owner: Abdul Rauf
+  - baseline.cpp: sequential Boolean SpMV BFS. Owner: Abdul Rauf
+  - push.cpp: OpenMP push kernel with per-thread buffers and atomics. Owner: Abdul Rauf
+  - oracle.cpp: queue-based BFS and level array checker. Owner: Saleh Mubashar
+  - pull.cpp: OpenMP pull kernel with frontier bitmap. Owner: Saleh Mubashar
+  - direction_switch.cpp: the switch, the reductions and list and bitmap conversion. Owner: Saleh Mubashar
+  - timer.cpp: timing harness, kernel only, median of runs. Owner: Saleh Mubashar
+  - main.cpp: command line options, loading, running each mode and printing results. Owner: Saleh Mubashar
+- data/ (later): the committed 6-vertex test graph. Generated graphs are written here but ignored by git, using these .gitignore lines:
+  - `data/*`
+  - `!data/graph6.txt`
+- scripts/, results/ (later): graph generators (random: Abdul Rauf, power-law: Saleh Mubashar), run scripts and measured output
 
 ## First steps for a new contributor
 
 1. Read this file and README.md.
 2. Read the proposal sections that you must be able to explain. Your sections are the first ones to read in full.
 3. Set up OpenMP on your machine and run the test program.
-4. Write your code in your own folder, following the fixed scope above. Do not change the scope without agreement.
+4. Write your code in the files you own, following the fixed scope above. Do not change the scope without agreement.
 5. Ask the other member before changing a shared interface, such as the CSR file format or the frontier data structure.

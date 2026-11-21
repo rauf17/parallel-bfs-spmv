@@ -9,3 +9,7 @@ private-notes/
 
 # Office lock files
 ~$*
+
+# Generated graphs (only the 6 vertex test graph is committed)
+data/*
+!data/graph6.txt
