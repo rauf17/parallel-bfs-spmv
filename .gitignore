@@ -1,8 +1,11 @@
-# Course papers and catalogue: never commit
+# Reference documents
 source/
+
+# Local notes and drafts
+private-notes/
 
 # Archives
 *.zip
 
-# Word / PDF / Office lock files
+# Office lock files
 ~$*
