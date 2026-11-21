@@ -1,0 +1,8 @@
+# Course papers and catalogue: never commit
+source/
+
+# Archives
+*.zip
+
+# Word / PDF / Office lock files
+~$*
