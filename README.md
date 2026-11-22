@@ -158,7 +158,7 @@ parallel-bfs-spmv/
 |   |-- PROJECT_CONTEXT.md    exists: project rules, scope and ownership
 |   |-- report.docx           exists: the Milestone 2 proposal, editable
 |   |-- report.pdf            exists: the Milestone 2 proposal as PDF
-|   |-- presentation.pptx     exists: the final defense slides
+|   |-- slides.pptx          exists: the final defense slides
 |   `-- script.txt            exists: the defense speaker script
 |-- src/                      planned: C++17 source, one owner per file
 |   |-- common.h              planned: shared types and declarations (Abdul)
