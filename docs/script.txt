@@ -1,7 +1,7 @@
 MILESTONE 2 DEFENSE SPEAKER SCRIPT
 Parallel Breadth First Search as Sparse Matrix Vector Products
 Group Vector, Section B
-Presenters: Abdul Rauf (slides 1 to 5 and 7) and Saleh Mubashar (slides 6, 8 and 9)
+Presenters: Abdul Rauf (slides 1 to 5) and Saleh Mubashar (slides 6 to 9). Both answer questions on the whole project.
 Talk limit: 5 minutes. The slot is 10 minutes including questions.
 Sources: docs/proposal_final.docx and docs/slides_final.pptx. No measured results exist yet.
 
@@ -15,15 +15,17 @@ Slide  Presenter  Target seconds  Cumulative seconds
 4      Abdul      40              120
 5      Abdul      37              157
 6      Saleh      30              187
-7      Abdul      28              215
+7      Saleh      28              215
 8      Saleh      35              250
 9      Saleh      28              278
 
+Abdul total (slides 1 to 5): 157 seconds
+Saleh total (slides 6 to 9): 121 seconds
 Speaking total: 278 seconds
 Reserved for transitions: 20 seconds
 Grand total: 298 seconds, under the 300 second limit
 
-Slide 1 is the title slide. The brief did not assign it, so Abdul opens, as the slide notes say.
+Slide 1 is the title slide, and Abdul opens. Saleh takes over at slide 6 and presents through slide 9.
 
 
 2. SPEAKER SCRIPT
@@ -46,8 +48,8 @@ In push, each thread writes the vertices it finds into its own buffer. An atomic
 SLIDE 6 (Saleh, 30 seconds)
 In pull, each unvisited vertex scans its incoming edges and stops at the first parent in the frontier. Each thread writes only the vertices it owns, so pull needs no atomic operations. The switch starts in push, goes to pull when the frontier is dense, and goes back when it shrinks. I am responsible for the pull kernel and the switch, and both are still to be written and measured.
 
-SLIDE 7 (Abdul, 28 seconds)
-Every parallel result is checked against a simple oracle, a queue based BFS, vertex by vertex. We start with a 6 vertex graph that we can check by hand, then use random and power law graphs. As the table shows, we split the work equally between the two of us. Both of us must be able to explain every part.
+SLIDE 7 (Saleh, 28 seconds)
+Every parallel result is checked against a simple oracle, a queue based BFS, vertex by vertex. I am writing that oracle, and we start with a 6 vertex graph that we can check by hand, then use random and power law graphs. As the table shows, we split the work equally between Abdul and me. Both of us must be able to explain every part.
 
 SLIDE 8 (Saleh, 35 seconds)
 Final timings come from one Apple M4 MacBook Air with 4 performance cores, 6 efficiency cores and 16 GB of memory. We use 1, 2 and 4 threads on the performance cores only, and the Windows laptop is for debugging and correctness only. We time the kernel only and take the median of at least 5 runs, on random and power law graphs planned at 100,000 and 1,000,000 vertices. Every cell in the grid is planned, and no measurement exists yet.
