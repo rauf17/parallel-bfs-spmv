@@ -1,7 +1,7 @@
-MILESTONE 2 DEFENSE SPEAKER SCRIPT
+DEFENSE SPEAKER SCRIPT
 Parallel Breadth First Search as Sparse Matrix Vector Products
-Group Vector, Section B
-Presenters: Abdul Rauf (slides 1 to 5) and Saleh Mubashar (slides 6 to 9). Both answer questions on the whole project.
+Group Vector
+Presenters: Abdul Rauf (slides 1 to 5 and the closing slide 10) and Saleh Mubashar (slides 6 to 9). Both answer questions on the whole project.
 Talk limit: 5 minutes. The slot is 10 minutes including questions.
 Sources: docs/proposal_final.docx and docs/slides_final.pptx. No measured results exist yet.
 
@@ -18,20 +18,21 @@ Slide  Presenter  Target seconds  Cumulative seconds
 7      Saleh      28              215
 8      Saleh      35              250
 9      Saleh      28              278
+10     Abdul      5               283
 
-Abdul total (slides 1 to 5): 157 seconds
+Abdul total (slides 1 to 5 and 10): 162 seconds
 Saleh total (slides 6 to 9): 121 seconds
-Speaking total: 278 seconds
-Reserved for transitions: 20 seconds
+Speaking total: 283 seconds
+Reserved for transitions: 15 seconds
 Grand total: 298 seconds, under the 300 second limit
 
-Slide 1 is the title slide, and Abdul opens. Saleh takes over at slide 6 and presents through slide 9.
+Slide 1 is the title slide, and Abdul opens. Saleh takes over at slide 6 and presents through slide 9. Abdul closes with slide 10.
 
 
 2. SPEAKER SCRIPT
 
 SLIDE 1 (Abdul, 15 seconds)
-Hello, we are group Vector from Section B. I am Abdul Rauf, and this is Saleh Mubashar. Our project runs breadth first search, or BFS, in parallel by writing it as sparse matrix vector products.
+Hello, we are group Vector. I am Abdul Rauf, and this is Saleh Mubashar. Our project runs breadth first search, or BFS, in parallel by writing it as sparse matrix vector products.
 
 SLIDE 2 (Abdul, 33 seconds)
 Our base paper is Kepner and colleagues from 2015, on the GraphBLAS. It shows that one step of BFS is a sparse matrix vector product, or SpMV, which you can see in the small example graph. It also argues that graph kernels are memory bound, which means memory speed is the limit. But it gives no parallel BFS kernel of its own.
@@ -56,6 +57,10 @@ Final timings come from one Apple M4 MacBook Air with 4 performance cores, 6 eff
 
 SLIDE 9 (Saleh, 28 seconds)
 The main risks are that pull may be slower on sparse graphs, that atomic operations may dominate push, and that memory traffic may keep speedup below 2. For each risk we have a plan to measure it and explain it. A modest speedup is a limitation that we will report honestly. Both of us can answer questions on every section.
+
+
+SLIDE 10 (Abdul, 5 seconds)
+Thank you for listening. We are happy to take your questions.
 
 
 3. LIKELY PANEL QUESTIONS
