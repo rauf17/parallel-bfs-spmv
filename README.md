@@ -361,7 +361,7 @@ AI use: Claude (Anthropic) is the only AI tool the group used. We used it to pla
 
 ## License
 
-TODO(Abdul): choose a license
+This project is licensed under the MIT License. See the LICENSE file for details.
 
 ## Acknowledgments
 
