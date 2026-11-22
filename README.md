@@ -106,8 +106,8 @@ The search starts in push. At each level it checks two counts and may change dir
 ```mermaid
 stateDiagram-v2
     [*] --> PUSH
-    PUSH --> PULL : m_f > m_u / alpha
-    PULL --> PUSH : n_f < n / beta
+    PUSH --> PULL : "m_f > m_u / alpha"
+    PULL --> PUSH : "n_f < n / beta"
 ```
 
 The symbols are `m_f`, the edges out of the frontier, `m_u`, the edges into unvisited vertices, `n_f`, the number of frontier vertices, and `n`, the number of vertices. We start from alpha = 14 and beta = 24, the values Beamer et al. selected for their graph suite (page 5 of their paper). We tune both on our own graphs, and the tuned values belong to our graphs and machine.
@@ -186,7 +186,7 @@ Every file below is planned. None exists yet in `src/`.
 flowchart TD
     subgraph ABDUL["Abdul Rauf"]
         common["common.h (planned)"]
-        graph["graph.cpp (planned)"]
+        graphcpp["graph.cpp (planned)"]
         base["baseline.cpp (planned)"]
         push["push.cpp (planned)"]
     end
@@ -197,14 +197,14 @@ flowchart TD
         dswitch["direction_switch.cpp (planned)"]
         timer["timer.cpp (planned)"]
     end
-    main --> graph
+    main --> graphcpp
     main --> base
     main --> dswitch
     main --> oracle
     main --> timer
     dswitch --> push
     dswitch --> pull
-    common -.-> graph
+    common -.-> graphcpp
     common -.-> push
     common -.-> pull
 ```
