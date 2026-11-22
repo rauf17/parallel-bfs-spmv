@@ -1,0 +1,91 @@
+MILESTONE 2 DEFENSE SPEAKER SCRIPT
+Parallel Breadth First Search as Sparse Matrix Vector Products
+Group Vector, Section B
+Presenters: Abdul Rauf (slides 1 to 5 and 7) and Saleh Mubashar (slides 6, 8 and 9)
+Talk limit: 5 minutes. The slot is 10 minutes including questions.
+Sources: docs/proposal_final.docx and docs/slides_final.pptx. No measured results exist yet.
+
+
+1. TIMING TABLE
+
+Slide  Presenter  Target seconds  Cumulative seconds
+1      Abdul      15              15
+2      Abdul      33              48
+3      Abdul      32              80
+4      Abdul      40              120
+5      Abdul      37              157
+6      Saleh      30              187
+7      Abdul      28              215
+8      Saleh      35              250
+9      Saleh      28              278
+
+Speaking total: 278 seconds
+Reserved for transitions: 20 seconds
+Grand total: 298 seconds, under the 300 second limit
+
+Slide 1 is the title slide. The brief did not assign it, so Abdul opens, as the slide notes say.
+
+
+2. SPEAKER SCRIPT
+
+SLIDE 1 (Abdul, 15 seconds)
+Hello, we are group Vector from Section B. I am Abdul Rauf, and this is Saleh Mubashar. Our project runs breadth first search, or BFS, in parallel by writing it as sparse matrix vector products.
+
+SLIDE 2 (Abdul, 33 seconds)
+Our base paper is Kepner and colleagues from 2015, on the GraphBLAS. It shows that one step of BFS is a sparse matrix vector product, or SpMV, which you can see in the small example graph. It also argues that graph kernels are memory bound, which means memory speed is the limit. But it gives no parallel BFS kernel of its own.
+
+SLIDE 3 (Abdul, 32 seconds)
+We build a small pipeline and leave the large parts out. A directed graph is stored in compressed sparse row form, or CSR, and compressed sparse column form, or CSC. On top of that we build a sequential baseline, then push and pull kernels in OpenMP, which runs loops on several threads, and a switch between them. We leave out GraphBLAS libraries, weighted graphs, MPI and GPU, so the work stays small enough to finish and test.
+
+SLIDE 4 (Abdul, 40 seconds)
+One BFS level is a matrix vector product with OR and AND, followed by removing visited vertices. Push expands the frontier along outgoing edges, and pull lets each unvisited vertex look for a parent in the frontier. We switch to pull when the edges out of the frontier exceed the edges into unvisited vertices divided by alpha, and back to push when the frontier size falls below n divided by beta. We start from alpha 14 and beta 24, chosen by Beamer and colleagues in 2012, and we tune them on our own graphs.
+
+SLIDE 5 (Abdul, 37 seconds)
+In push, each thread writes the vertices it finds into its own buffer. An atomic test and set makes sure only one thread claims each vertex, and a prefix sum, which is a running total, gives each buffer its place in the next frontier. The switch idea and push and pull in GraphBLAS are prior work, and we do not claim them. Our own part is the OpenMP design, a study of static against dynamic scheduling, and tuning of the switch thresholds.
+
+SLIDE 6 (Saleh, 30 seconds)
+In pull, each unvisited vertex scans its incoming edges and stops at the first parent in the frontier. Each thread writes only the vertices it owns, so pull needs no atomic operations. The switch starts in push, goes to pull when the frontier is dense, and goes back when it shrinks. I am responsible for the pull kernel and the switch, and both are still to be written and measured.
+
+SLIDE 7 (Abdul, 28 seconds)
+Every parallel result is checked against a simple oracle, a queue based BFS, vertex by vertex. We start with a 6 vertex graph that we can check by hand, then use random and power law graphs. As the table shows, we split the work equally between the two of us. Both of us must be able to explain every part.
+
+SLIDE 8 (Saleh, 35 seconds)
+Final timings come from one Apple M4 MacBook Air with 4 performance cores, 6 efficiency cores and 16 GB of memory. We use 1, 2 and 4 threads on the performance cores only, and the Windows laptop is for debugging and correctness only. We time the kernel only and take the median of at least 5 runs, on random and power law graphs planned at 100,000 and 1,000,000 vertices. Every cell in the grid is planned, and no measurement exists yet.
+
+SLIDE 9 (Saleh, 28 seconds)
+The main risks are that pull may be slower on sparse graphs, that atomic operations may dominate push, and that memory traffic may keep speedup below 2. For each risk we have a plan to measure it and explain it. A modest speedup is a limitation that we will report honestly. Both of us can answer questions on every section.
+
+
+3. LIKELY PANEL QUESTIONS
+
+If anyone asks about results: no measured results exist yet. Everything after the proposal is planned, and nothing has been run.
+
+Q1. Why is this technically meaningful, not trivial?
+The frontier grows and shrinks from level to level, and hub vertices make the work uneven, so threads are hard to balance. Push needs atomic operations, pull may read more edges, and the kernels are likely memory bound, so a fast and correct design needs real analysis.
+
+Q2. Why is speedup limited to about 2 on this machine?
+We do not promise a limit; the proposal says speedup may stay below 2, and with 4 performance cores it cannot exceed 4. Sparse kernels do few operations per byte, so memory traffic is the likely cause, and in our illustrative case one hub holding half of a level's edges would cap that level at 2, which we will check by measurement.
+
+Q3. What is the contribution beyond the paper and Beamer et al. (2012)?
+The paper gives no parallel BFS kernel, and Beamer, Asanovic and Patterson already published the switch between push and pull, so we claim neither. Our contribution is the OpenMP design of push, pull and the switch, a study of static against dynamic scheduling on skewed graphs, and tuning of the thresholds on our own graphs.
+
+Q4. How do you know the parallel result is correct?
+Every parallel result is compared for every vertex with a queue based BFS oracle, and we begin with a 6 vertex graph we can check by hand, whose expected levels are 0, 1, 1, 2, 3, 4. Random and power law graphs made with fixed seeds are checked the same way, but these tests are planned and not yet run.
+
+Q5. Why only performance cores?
+Threads placed on efficiency cores would distort the scaling, because the two core types are not equal. So the main results use 1, 2 and 4 threads on the 4 performance cores only.
+
+Q6. Where do the switch rule and alpha 14, beta 24 come from?
+The rule is from Beamer, Asanovic and Patterson (2012): switch to pull when the edges out of the frontier exceed the edges into unvisited vertices divided by alpha, and back to push when the frontier size falls below n divided by beta. They selected alpha 14 and beta 24 for their own graph suite, so we start from those values and tune them on our graphs, because tuned values belong to our graphs and machine.
+
+Q7. What did each of you do?
+Abdul has the edge list reader, the CSR and CSC builder, the sequential baseline, the OpenMP push kernel, the random graph generator, the correctness tests and the threshold tuning. Saleh has the queue oracle, the OpenMP pull kernel, the direction switch, the power law generator, the timing and bandwidth work and the schedule study, and all of this is planned, not finished.
+
+Q8. Why is pull free of atomic operations?
+Each thread handles its own set of target vertices, and only the thread that owns a vertex writes its level and visited entries. Chunks are multiples of 64 vertices, so each word of the next frontier bitmap also has a single owner, and no atomic is needed.
+
+Q9. What would a negative result teach you?
+It is still informative, because our counters would show why. If dynamic scheduling does not beat static, they show whether the cause is scheduling overhead or one hub that no schedule can split, and if speedup stays below 2, the measured bandwidth shows whether memory traffic is the limit, which tests the paper's memory bound claim.
+
+Q10. What is not implemented, and why?
+We do not implement GraphBLAS libraries, weighted graphs, PageRank, MPI, GPU, OpenCL, SIMD, edge based decomposition or multisource BFS. Each is a different kernel or needs hardware we do not have, and leaving them out keeps the project something we can finish, test and explain in about three weeks.
