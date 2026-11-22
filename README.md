@@ -145,7 +145,7 @@ The switch between push and pull is prior work, so the idea is not ours. Our con
 
 | Part | What we do | Result |
 |---|---|---|
-| OpenMP design | Push, pull and the switch on CSR and CSC arrays | Described in Section 4 of the proposal in `docs/report.pdf` |
+| OpenMP design | Push, pull and the switch on CSR and CSC arrays | Described in Section 4 of the proposal in `docs/proposal.pdf` |
 | Scheduling study | Static against dynamic OpenMP scheduling on graphs with skewed degrees | TODO(Saleh): results of the schedule study |
 | Threshold tuning | Tuning of alpha and beta on our own graphs | TODO(Abdul): results of the threshold tuning |
 
@@ -157,7 +157,7 @@ parallel-bfs-spmv/
 |-- docs/
 |   |-- PROJECT_CONTEXT.md    exists: project rules, scope and ownership
 |   |-- report.docx           exists: the Milestone 2 proposal, editable
-|   |-- report.pdf            exists: the Milestone 2 proposal as PDF
+|   |-- proposal.pdf          exists: the Milestone 2 proposal as PDF
 |   |-- slides.pptx          exists: the final defense slides
 |   `-- script.txt            exists: the defense speaker script
 |-- src/                      planned: C++17 source, one owner per file
@@ -357,7 +357,7 @@ Existing code: SuiteSparse:GraphBLAS and LAGraph are named, and we do not reuse 
 
 Datasets: generated graphs from our own generators in `scripts/`.
 
-AI use: Claude (Anthropic) is the only AI tool the group used. We used it to plan the work, to research resources, to draft and edit the text of the proposal, and to check drafts against the paper. The group reviewed all content and is responsible for it. See Section 6 of `docs/report.pdf`. TODO(Abdul): update this disclosure for the code and report at final submission.
+AI use: Claude (Anthropic) is the only AI tool the group used. We used it to plan the work, to research resources, to draft and edit the text of the proposal, and to check drafts against the paper. The group reviewed all content and is responsible for it. See Section 6 of `docs/proposal.pdf`. TODO(Abdul): update this disclosure for the code and report at final submission.
 
 ## License
 

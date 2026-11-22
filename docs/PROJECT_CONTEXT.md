@@ -61,7 +61,7 @@ Our contribution is the OpenMP design of push, pull and the switch on CSR and CS
 
 - README.md: project overview, team and contributions
 - docs/PROJECT_CONTEXT.md: this file
-- docs/report.docx and docs/report.pdf: the Milestone 2 proposal
+- docs/report.docx and docs/proposal.pdf: the Milestone 2 proposal
 - docs/slides.pptx: the defense slides
 - docs/script.txt: the defense speaker script
 - src/ (later): the code, one owner per file. A change to common.h needs agreement from both members.
