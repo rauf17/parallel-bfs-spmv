@@ -359,6 +359,16 @@ Datasets: generated graphs from our own generators in `scripts/`.
 
 AI use: Claude (Anthropic) is the only AI tool the group used. We used it to plan the work, to research resources, to draft and edit the text of the proposal, and to check drafts against the paper. The group reviewed all content and is responsible for it. See Section 6 of `docs/proposal.pdf`. TODO(Abdul): update this disclosure for the code and report at final submission.
 
+## Research record
+
+Notes on the baseline and how it was checked are kept in `docs/research/`:
+
+- [01_baseline_survey.md](docs/research/01_baseline_survey.md): survey of the GAP Benchmark Suite and LAGraph, with commit hashes and licences.
+- [02_bfs_baseline_plan.md](docs/research/02_bfs_baseline_plan.md): plan for the BFS baseline, DFS and the BFS spanning tree, with the source lines they come from.
+- [03_bfs_baseline_check.md](docs/research/03_bfs_baseline_check.md): correctness check of GAP's BFS on Windows.
+
+The baseline is the GAP Benchmark Suite's direction optimizing BFS, cited by URL and commit hash. Its licence is not confirmed in its source and is recorded in the research record.
+
 ## License
 
 This project is licensed under the MIT License. See the LICENSE file for details.
