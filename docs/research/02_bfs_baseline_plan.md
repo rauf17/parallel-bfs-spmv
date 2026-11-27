@@ -68,3 +68,13 @@ The tree is read as the set of edges from the parent of v to v, for every vertex
 - Tarjan (1972) details (TO VERIFY above).
 - GAP on a directed input graph, and on `data/graph6.txt`.
 - That the pull and push steps give the same tree as each other (parents may differ between runs, since several parents can be valid).
+
+## Update: our own baselines
+
+Added 28 November 2026. The sections above were written before these baselines existed and are not edited.
+
+- Our own sequential breadth first search is written and pushed: `src/bfs_seq.h` and `src/bfs_seq.cpp`, at commit `4aa715a`, together with the shared input validation in `src/graph_check.h` and `src/graph_check.cpp`.
+- Our own sequential depth first search is written and pushed: `src/dfs.h` and `src/dfs.cpp`, at commit `736a152` (first added at `a451581`). It is our own code because neither GAP nor LAGraph has a depth first search, as recorded above.
+- The check records for both are in `private-notes/verify/bfs_seq/bfs_seq_check.md` and `private-notes/verify/dfs/dfs_check.md`. They are private notes and are not in the repository.
+- The baseline for our parallel work is our own sequential BFS. GAP's direction optimizing BFS is a cross check and a reference only: on the cases we ran, our levels equal the levels derived from GAP's parent array (see the BFS check record), and no GAP code is used in our source files.
+- The TO VERIFY marker on the Tarjan citation above is unchanged.
