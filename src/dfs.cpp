@@ -16,40 +16,7 @@
 
 #include "dfs.h"
 
-#include <cstddef>
-
-// Checks that the CSR arrays, the vertex count and the source fit together.
-// Purpose: make sure the search can never read outside the arrays.
-// Inputs: the same four values that dfs receives.
-// Output: an empty string if the input is valid, otherwise a short reason in
-// plain English for the first problem found.
-static std::string check_input(const std::vector<uint32_t>& row_ptr,
-                               const std::vector<uint32_t>& col_idx,
-                               uint32_t n, uint32_t source) {
-  if (row_ptr.size() != static_cast<std::size_t>(n) + 1) {
-    return "row_ptr does not have n + 1 entries";
-  }
-  if (source >= n) {
-    return "source is not a vertex number in the range 0 to n - 1";
-  }
-  if (row_ptr[0] != 0) {
-    return "row_ptr[0] is not 0";
-  }
-  for (uint32_t u = 0; u < n; ++u) {
-    if (row_ptr[u] > row_ptr[u + 1]) {
-      return "row_ptr decreases";
-    }
-  }
-  if (row_ptr[n] != col_idx.size()) {
-    return "row_ptr[n] does not equal the number of edges in col_idx";
-  }
-  for (std::size_t e = 0; e < col_idx.size(); ++e) {
-    if (col_idx[e] >= n) {
-      return "col_idx has an entry outside the range 0 to n - 1";
-    }
-  }
-  return std::string();
-}
+#include "graph_check.h"
 
 // Runs depth first search from one source vertex.
 // Inputs: the CSR arrays row_ptr and col_idx, the vertex count n and the
@@ -60,8 +27,9 @@ DfsResult dfs(const std::vector<uint32_t>& row_ptr,
               uint32_t source) {
   DfsResult result;
 
-  // Reject bad input before anything is allocated or read.
-  result.error = check_input(row_ptr, col_idx, n, source);
+  // Reject bad input before anything is allocated or read. The checks are shared
+  // with the breadth first search (see graph_check.h).
+  result.error = check_csr_input(row_ptr, col_idx, n, source);
   if (!result.error.empty()) {
     return result;
   }
