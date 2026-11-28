@@ -87,11 +87,13 @@ TODO(Saleh): results of the schedule study.
 
 TODO(Abdul): results of the threshold tuning, after the pull kernel and the switch exist.
 
-## 7. Conclusion
+## 7. Conclusion and references
+
+### Conclusion
 
 At this point the group has a graph reader, a CSR and CSC builder, a sequential queue based BFS, a sequential DFS, a BFS spanning tree, and an OpenMP push kernel, each checked against independent results as described in Section 4. The push kernel matched the sequential levels in every one of the 480 runs described above (420 on small graphs and 60 on the path of 1,000,000 vertices), with valid BFS trees in every run. The pull kernel, the direction switch, the timing harness, the schedule study and all measurements on the benchmark machine are planned. We make no claim about speedup, and the report will state only what we measure. The paper's claim that graph kernels are memory bound is the claim the measurements are meant to test, and it remains untested here.
 
-## 8. References
+### References
 
 Kepner, J., Bader, D., Buluç, A., Gilbert, J., Mattson, T., and Meyerhenke, H. (2015). Graphs, Matrices, and the GraphBLAS: Seven Good Reasons. Procedia Computer Science, 51, 2453 to 2462. https://doi.org/10.1016/j.procs.2015.05.353
 
@@ -99,13 +101,13 @@ Beamer, S., Asanović, K., and Patterson, D. (2012). Direction-optimizing breadt
 
 Yang, C., Buluç, A., and Owens, J. D. (2018). Implementing Push-Pull Efficiently in GraphBLAS. In Proceedings of the 47th International Conference on Parallel Processing (pp. 1 to 11). https://doi.org/10.1145/3225058.3225122
 
-GAP Benchmark Suite. https://github.com/sbeamer/gapbs, commit 941462c7c42e786e4e006a9211b0576ef78d23f7. Used as a cross check and a reference only, built unchanged outside our source folder. The licence is not confirmed in its source.
+GAP Benchmark Suite. https://github.com/sbeamer/gapbs, commit 941462c7c42e786e4e006a9211b0576ef78d23f7. Used as a cross check and a reference only, built unchanged outside our source folder. Its LICENSE file gives a copyright line for the Regents of the University of California and three numbered conditions, and it does not name a licence. The source headers point to a file named LICENSE.txt, which does not exist (see docs/research/01_baseline_survey.md and docs/research/03_bfs_baseline_check.md).
 
-LAGraph. https://github.com/GraphBLAS/LAGraph, commit 7543de1f310371c540c23ff5da82705aa4e94ea0. BSD license with two numbered conditions (BSD 2 clause). Reference only, no code used.
+LAGraph. https://github.com/GraphBLAS/LAGraph, commit 7543de1f310371c540c23ff5da82705aa4e94ea0. Its LICENSE file says BSD, lists two numbered conditions and gives no version. Its source headers carry the line SPDX-License-Identifier: BSD-2-Clause (see docs/research/01_baseline_survey.md). Reference only, no code used.
 
 SuiteSparse:GraphBLAS. https://github.com/DrTimothyAldenDavis/GraphBLAS. Apache License 2.0. Named as related work, not used.
 
-## AI use disclosure
+### AI use disclosure
 
 AI use disclosure: TODO(Abdul), to be completed at final submission.
 
@@ -120,4 +122,4 @@ AI use disclosure: TODO(Abdul), to be completed at final submission.
 | TODO(Saleh): pull kernel and switch results | 6.2 | Saleh Mubashar |
 | TODO(Saleh): schedule study results | 6.3 | Saleh Mubashar |
 | TODO(Abdul): threshold tuning results | 6.4 | Abdul Rauf |
-| TODO(Abdul): AI use disclosure | AI use disclosure | Abdul Rauf |
+| TODO(Abdul): AI use disclosure | 7, AI use disclosure | Abdul Rauf |
