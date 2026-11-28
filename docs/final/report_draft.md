@@ -36,9 +36,36 @@ The edge list file starts with one line holding n and m. Each later line is one 
 
 The sequential baseline is a queue based BFS. The queue is a plain array with a head index and a tail index. A vertex gets its level and its parent at the moment it is first found, so it enters the queue once. The proposal described the baseline as a Boolean sparse matrix vector product. The code does not compute a matrix product, and this report corrects that statement: the matrix view of the paper is how we explain one level, but the sequential code is a queue search that finds the same levels. The same CSR arrays also feed a depth first search that keeps one next edge position for every vertex and uses an explicit stack, so it does not recurse. The BFS spanning tree is the set of edges from the parent of each reached vertex to that vertex. The builder checks the parent array against the level array: the parent of the source is the source, every other reached vertex has a reached parent whose level is exactly one less, and the number of edges is the number of reached vertices minus one.
 
+Pseudocode 1. Sequential queue BFS (summary of src/bfs_seq.cpp)
+
+    1. Give every vertex the unreached mark for its level and its parent.
+    2. Set the level of the source to 0 and its parent to itself, and put the source in the queue.
+    3. While the queue is not empty:
+    4.     Remove the vertex u at the head of the queue.
+    5.     For each neighbor w listed in the CSR row of u:
+    6.         If w is unreached, give w the level of u plus 1 and the parent u,
+    7.             and put w at the tail of the queue.
+    8. Return the level array and the parent array.
+
 The GAP Benchmark Suite (Beamer's direction optimizing BFS, in the GAP repository) is used only as a cross check and a reference. We built its BFS unchanged, outside our source folder, ran it on the same graphs and compared the levels with ours. None of its code is in our files. The switch constants in GAP's code are alpha 15 and beta 18 (src/bfs.cc, line 123), and the 2012 paper gives 14 and 24. We start from the values in the paper, report both pairs, and tune on our own graphs. LAGraph was surveyed in the same way and is a reference only.
 
 The push kernel works one level at a time. The frontier is a list, and the threads split it with an OpenMP loop whose schedule and chunk size are passed in as arguments. For each neighbor, a thread first reads the visited flag, and only if it is 0 does it try to claim the vertex with an atomic compare and swap from 0 to 1. The visited flags are C++ std::atomic bytes. Only the thread that wins writes the level and the parent of the vertex and appends it to its own private buffer, so no two threads write the same place and no lock is used. When the loop ends, each thread writes its buffer size to a shared array, one thread computes an exclusive prefix sum of those sizes, and the threads copy their buffers into the next frontier at their own offsets. The next frontier then becomes the current one, and the search stops when it is empty. The kernel checks its input with the same shared check as the sequential code, and the thread count is an argument, not read from the environment. The pull kernel, the direction switch and the list and bitmap conversion are planned and owned by Saleh Mubashar. TODO(Saleh): one paragraph on the pull kernel and the switch, once they are written.
+
+Pseudocode 2. OpenMP push kernel (summary of src/push_omp.cpp)
+
+    1. Mark the source as visited, set its level to 0 and its parent to itself,
+    2.     and make the current frontier a list holding only the source.
+    3. While the current frontier is not empty:
+    4.     Split the current frontier across the threads with the chosen schedule and chunk size.
+    5.     Each thread, for each vertex u in its share, for each neighbor w of u:
+    6.         If the visited flag of w reads 0, try to change it from 0 to 1 in one atomic step.
+    7.         If this thread made the change, set the level and parent of w
+    8.             and append w to the private buffer of this thread.
+    9.     Wait for all threads, and record the size of each private buffer.
+    10.    One thread turns the sizes into offsets by an exclusive prefix sum.
+    11.    Wait for all threads. Each thread copies its buffer into the next frontier at its own offset.
+    12.    The next frontier becomes the current frontier, and the next one is emptied.
+    13. Return the level array and the parent array.
 
 ## 4. Correctness validation
 
@@ -100,6 +127,8 @@ Kepner, J., Bader, D., Buluç, A., Gilbert, J., Mattson, T., and Meyerhenke, H. 
 Beamer, S., Asanović, K., and Patterson, D. (2012). Direction-optimizing breadth-first search. In 2012 International Conference for High Performance Computing, Networking, Storage and Analysis (pp. 1 to 10). https://doi.org/10.1109/SC.2012.50
 
 Yang, C., Buluç, A., and Owens, J. D. (2018). Implementing Push-Pull Efficiently in GraphBLAS. In Proceedings of the 47th International Conference on Parallel Processing (pp. 1 to 11). https://doi.org/10.1145/3225058.3225122
+
+Project repository. https://github.com/rauf17/parallel-bfs-spmv. Private repository; access on request.
 
 GAP Benchmark Suite. https://github.com/sbeamer/gapbs, commit 941462c7c42e786e4e006a9211b0576ef78d23f7. Used as a cross check and a reference only, built unchanged outside our source folder. Its LICENSE file gives a copyright line for the Regents of the University of California and three numbered conditions, and it does not name a licence. The source headers point to a file named LICENSE.txt, which does not exist (see docs/research/01_baseline_survey.md and docs/research/03_bfs_baseline_check.md).
 
