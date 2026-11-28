@@ -1,0 +1,123 @@
+# Parallel Breadth First Search as Sparse Matrix Vector Products
+
+Final report, draft in progress. Group Vector, Section B. Abdul Rauf and Saleh Mubashar. CS3006 Parallel and Distributed Computing.
+
+Base paper: Kepner, J., Bader, D., Buluç, A., Gilbert, J., Mattson, T., and Meyerhenke, H. (2015). Graphs, Matrices, and the GraphBLAS: Seven Good Reasons. Procedia Computer Science, 51, 2453 to 2462. https://doi.org/10.1016/j.procs.2015.05.353
+
+This draft covers the parts that are finished. Parts that are not finished carry a TODO marker with an owner, and all markers are listed at the end.
+
+## 1. Problem and paper summary
+
+Breadth first search (BFS) visits a graph level by level from one source vertex. It is a core operation in graph analysis, and it is hard to run fast in parallel because the amount of work in each level changes, a few vertices can hold most of the edges, and the memory accesses are irregular. The base paper is a position and survey paper. It argues that graph algorithms can be built from a small standard set of sparse matrix operations, called the GraphBLAS, in the same way that dense linear algebra is built on the BLAS. Its central example is that one BFS step is a sparse matrix vector product. If the graph is stored as an adjacency matrix A and the current frontier is a vector x with a 1 at each frontier vertex, then the product of the transposed matrix with x, using logical OR for addition and logical AND for multiplication, marks every vertex one edge further out. Removing the vertices already visited gives the next frontier. The paper also argues that sparse graph kernels are limited by memory bandwidth and not by arithmetic.
+
+The paper proposes no new algorithm and reports no new experiments, and it gives no parallel BFS kernel. Switching between a push step and a pull step at each level is prior work, called direction optimizing BFS, by Beamer, Asanović and Patterson (2012), and it was later studied in a GraphBLAS setting by Yang, Buluç and Owens (2018). We claim neither idea. Our work is an OpenMP implementation on a shared memory machine, with the correctness checks needed to trust it, so that the paper's memory bound argument can be tested on our own measurements.
+
+## 2. Selected core technique and scope
+
+The input is an unweighted directed graph read from a text edge list and stored in compressed sparse row form (CSR): an array row_ptr with n + 1 entries and an array col_idx with m entries, where n is the number of vertices and m the number of edges. The transpose is stored once, after loading, in compressed sparse column form (CSC), so that a pull step can list the incoming neighbors of a vertex. The parallel version uses OpenMP. In a push step the threads share the frontier list, and each thread expands the outgoing edges of its vertices. In a pull step the threads share the unvisited vertices, and each one scans its incoming neighbors until it finds one in the frontier. A direction switch chooses between the two at every level.
+
+We exclude GraphBLAS libraries, weighted graphs and shortest paths, PageRank, MPI and distributed memory, GPUs, SIMD intrinsics, edge based decomposition and multisource BFS. After the proposal we added three small sequential programs that share the same input arrays: a depth first search, a BFS spanning tree, and an input check. They are described in Section 3.
+
+## 3. Baseline and parallel design
+
+The table lists the files in the repository and what each one does. The owner column names the member responsible for the file.
+
+| File | What it does | Owner | Status |
+|---|---|---|---|
+| src/common.h, src/graph.h, src/graph.cpp | Graph type, edge list reader, CSR builder, CSC builder | Abdul Rauf | Done |
+| src/graph_check.h, src/graph_check.cpp | Checks that CSR arrays and a source vertex fit together | Abdul Rauf | Done |
+| src/bfs_seq.h, src/bfs_seq.cpp | Sequential queue based BFS: levels, parents, visit order | Abdul Rauf | Done |
+| src/dfs.h, src/dfs.cpp | Sequential depth first search with an explicit stack | Abdul Rauf | Done |
+| src/spanning_tree.h, src/spanning_tree.cpp | Reads the BFS tree out of the parent array and checks it | Abdul Rauf | Done |
+| src/push_omp.h, src/push_omp.cpp | OpenMP push kernel | Abdul Rauf | Done |
+| src/oracle.cpp, src/pull.cpp, src/direction_switch.cpp, src/timer.cpp, src/main.cpp | Oracle, pull kernel, switch, timer, command line | Saleh Mubashar | Planned |
+
+The edge list file starts with one line holding n and m. Each later line is one directed edge. Blank lines and lines that start with a hash sign are skipped. The reader rejects a missing header, a vertex number outside the range 0 to n − 1, and a file whose number of edges differs from the header, and it returns the reason instead of failing. After building the CSR arrays it calls the shared check, and it builds the CSC arrays by a counting sort on the destination vertex, going through the sources in increasing order, so that the incoming neighbors of each vertex are in increasing order.
+
+The sequential baseline is a queue based BFS. The queue is a plain array with a head index and a tail index. A vertex gets its level and its parent at the moment it is first found, so it enters the queue once. The proposal described the baseline as a Boolean sparse matrix vector product. The code does not compute a matrix product, and this report corrects that statement: the matrix view of the paper is how we explain one level, but the sequential code is a queue search that finds the same levels. The same CSR arrays also feed a depth first search that keeps one next edge position for every vertex and uses an explicit stack, so it does not recurse. The BFS spanning tree is the set of edges from the parent of each reached vertex to that vertex. The builder checks the parent array against the level array: the parent of the source is the source, every other reached vertex has a reached parent whose level is exactly one less, and the number of edges is the number of reached vertices minus one.
+
+The GAP Benchmark Suite (Beamer's direction optimizing BFS, in the GAP repository) is used only as a cross check and a reference. We built its BFS unchanged, outside our source folder, ran it on the same graphs and compared the levels with ours. None of its code is in our files. The switch constants in GAP's code are alpha 15 and beta 18 (src/bfs.cc, line 123), and the 2012 paper gives 14 and 24. We start from the values in the paper, report both pairs, and tune on our own graphs. LAGraph was surveyed in the same way and is a reference only.
+
+The push kernel works one level at a time. The frontier is a list, and the threads split it with an OpenMP loop whose schedule and chunk size are passed in as arguments. For each neighbor, a thread first reads the visited flag, and only if it is 0 does it try to claim the vertex with an atomic compare and swap from 0 to 1. The visited flags are C++ std::atomic bytes. Only the thread that wins writes the level and the parent of the vertex and appends it to its own private buffer, so no two threads write the same place and no lock is used. When the loop ends, each thread writes its buffer size to a shared array, one thread computes an exclusive prefix sum of those sizes, and the threads copy their buffers into the next frontier at their own offsets. The next frontier then becomes the current one, and the search stops when it is empty. The kernel checks its input with the same shared check as the sequential code, and the thread count is an argument, not read from the environment. The pull kernel, the direction switch and the list and bitmap conversion are planned and owned by Saleh Mubashar. TODO(Saleh): one paragraph on the pull kernel and the switch, once they are written.
+
+## 4. Correctness validation
+
+Each component is checked against an independent reference wherever one exists: hand derived results, a separate Python program, or GAP. The records are kept by the group. No timing was taken in any of these runs, and none of them ran on the benchmark machine.
+
+The test graphs are the hand checkable 6 vertex graph (edges 0 to 1, 0 to 2, 1 to 3, 2 to 3, 3 to 4, 4 to 5, source 0, expected levels 0, 1, 1, 2, 3, 4), a random directed graph and a power law directed graph with 1000 vertices and 8000 edges each, generated with the fixed seed 20261128, and a path of 1,000,000 vertices. On the power law graph 843 vertices are reachable from vertex 0, and the others are unreachable and keep level −1.
+
+| Component | What was checked | Result |
+|---|---|---|
+| Reader and CSR and CSC builder | 23 checks: expected arrays for the 6 vertex graph, CSC edge count equal to m, every CSC edge present in CSR, CSC order, 11 rejected files | All pass |
+| Sequential BFS | 8 cases (6 vertex graph; random and power law graphs from sources 0, 1 and 500; the path) against a separate Python BFS: level and parent of every vertex and the visit order | 0 mismatches |
+| Sequential BFS, bad input | 8 cases (7 rejected inputs and one accepted control), each with the expected result and reason | All pass |
+| Sequential BFS against GAP | 7 cases, levels derived from GAP's parent array, and GAP's own verifier | 0 level mismatches |
+| Sequential DFS | 8 cases against a separate iterative DFS: parents, discovery order, finish order and seven structural properties | 0 mismatches |
+| Spanning tree | 24 checks: 7 trees from the BFS (edges exist, level of child is level of parent plus 1, edge count is reached minus 1) and negative tests (cycle, wrong level, wrong source parent, bad length, out of range) | All pass |
+| Push kernel, small graphs | 42 configurations (7 graph and source cases, threads 1, 2 and 4, static and dynamic schedules), 10 repeats each, 420 runs | 420 of 420 pass |
+| Push kernel, path of 1,000,000 vertices | 6 configurations (threads 1, 2 and 4, static and dynamic), 10 repeats each, 60 runs | 60 of 60 pass |
+
+For every push run the level array is compared with the sequential BFS for every vertex. The parent arrays are not required to equal the sequential ones, because the thread that gets to a vertex first wins, so the parent can differ from run to run. They are checked as a valid BFS tree instead: each parent edge exists, and each parent's level is one less than its child's. On the small graphs the level array was also identical across the 10 repeats of each configuration. On the path, each repeat is its own process, and each one matched the sequential levels.
+
+ThreadSanitizer was not run, because its runtime library is missing from the compiler on the laptop used for correctness. The correctness evidence for the push kernel is therefore the result comparison above and not a race detector. The laptop has 2 cores and 4 hardware threads, so the 4 thread runs share cores. Nothing in this section was run on the Mac.
+
+## 5. Experimental setup
+
+All timing runs will be made on Saleh Mubashar's MacBook Air with an Apple M4 chip (4 performance cores, 6 efficiency cores, 16 GB of memory, macOS 26.5.2). The main results use 1, 2 and 4 threads on the performance cores only. The laptop stays plugged in, and runs are separated by pauses, because the machine has no fan and may slow down in long runs. The timing rule is to time the kernel only, without file reading, the CSR and CSC construction or allocation, to take the median of at least 5 runs for each configuration, and to report the variation along with the speedup and efficiency. OpenMP on the Mac uses Homebrew libomp, because Apple's default clang has no OpenMP. The laptop used for correctness has an Intel i7-6600U (2 cores, 4 threads) and MinGW GCC 15.2.0, and it is not used for any reported timing.
+
+The planned graph families are random directed graphs and power law directed graphs, each at 100,000 and 1,000,000 vertices with an average degree of 16. These sizes are planned and will be recorded after the graphs are generated. The timing runs, the bandwidth measurement and the static against dynamic schedule study are planned. TODO(Saleh): the timing harness, the schedule study and the Mac runs. TODO(Abdul): the random graph generator in scripts/, and the switch threshold tuning, which needs the pull kernel and the switch.
+
+## 6. Results and discussion
+
+Timing results are planned and will be measured on the benchmark machine. No timing or speedup result exists yet, and none is stated in this draft.
+
+### 6.1 Push kernel scaling
+
+TODO(Saleh): results on the Mac for 1, 2 and 4 threads.
+
+### 6.2 Pull kernel and direction switch
+
+TODO(Saleh): results for the pull kernel and the switch.
+
+### 6.3 Static against dynamic scheduling
+
+TODO(Saleh): results of the schedule study.
+
+### 6.4 Switch thresholds
+
+TODO(Abdul): results of the threshold tuning, after the pull kernel and the switch exist.
+
+## 7. Conclusion
+
+At this point the group has a graph reader, a CSR and CSC builder, a sequential queue based BFS, a sequential DFS, a BFS spanning tree, and an OpenMP push kernel, each checked against independent results as described in Section 4. The push kernel matched the sequential levels in every one of the 480 runs described above (420 on small graphs and 60 on the path of 1,000,000 vertices), with valid BFS trees in every run. The pull kernel, the direction switch, the timing harness, the schedule study and all measurements on the benchmark machine are planned. We make no claim about speedup, and the report will state only what we measure. The paper's claim that graph kernels are memory bound is the claim the measurements are meant to test, and it remains untested here.
+
+## 8. References
+
+Kepner, J., Bader, D., Buluç, A., Gilbert, J., Mattson, T., and Meyerhenke, H. (2015). Graphs, Matrices, and the GraphBLAS: Seven Good Reasons. Procedia Computer Science, 51, 2453 to 2462. https://doi.org/10.1016/j.procs.2015.05.353
+
+Beamer, S., Asanović, K., and Patterson, D. (2012). Direction-optimizing breadth-first search. In 2012 International Conference for High Performance Computing, Networking, Storage and Analysis (pp. 1 to 10). https://doi.org/10.1109/SC.2012.50
+
+Yang, C., Buluç, A., and Owens, J. D. (2018). Implementing Push-Pull Efficiently in GraphBLAS. In Proceedings of the 47th International Conference on Parallel Processing (pp. 1 to 11). https://doi.org/10.1145/3225058.3225122
+
+GAP Benchmark Suite. https://github.com/sbeamer/gapbs, commit 941462c7c42e786e4e006a9211b0576ef78d23f7. Used as a cross check and a reference only, built unchanged outside our source folder. The licence is not confirmed in its source.
+
+LAGraph. https://github.com/GraphBLAS/LAGraph, commit 7543de1f310371c540c23ff5da82705aa4e94ea0. BSD license with two numbered conditions (BSD 2 clause). Reference only, no code used.
+
+SuiteSparse:GraphBLAS. https://github.com/DrTimothyAldenDavis/GraphBLAS. Apache License 2.0. Named as related work, not used.
+
+## AI use disclosure
+
+AI use disclosure: TODO(Abdul), to be completed at final submission.
+
+## TODO markers in this file
+
+| Marker | Section | Owner |
+|---|---|---|
+| TODO(Saleh): pull kernel and switch paragraph | 3 | Saleh Mubashar |
+| TODO(Saleh): timing harness, schedule study, Mac runs | 5 | Saleh Mubashar |
+| TODO(Abdul): random graph generator in scripts/ and threshold tuning | 5 | Abdul Rauf |
+| TODO(Saleh): push kernel scaling results | 6.1 | Saleh Mubashar |
+| TODO(Saleh): pull kernel and switch results | 6.2 | Saleh Mubashar |
+| TODO(Saleh): schedule study results | 6.3 | Saleh Mubashar |
+| TODO(Abdul): threshold tuning results | 6.4 | Abdul Rauf |
+| TODO(Abdul): AI use disclosure | AI use disclosure | Abdul Rauf |
