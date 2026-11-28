@@ -357,7 +357,7 @@ Existing code: SuiteSparse:GraphBLAS and LAGraph are named, and we do not reuse 
 
 Datasets: generated graphs from our own generators in `scripts/`.
 
-AI use: Claude (Anthropic) is the only AI tool the group used. We used it to plan the work, to research resources, to draft and edit the text of the proposal, and to check drafts against the paper. The group reviewed all content and is responsible for it. See Section 6 of `docs/proposal.pdf`. TODO(Abdul): update this disclosure for the code and report at final submission.
+AI use: Claude (Anthropic) is the only AI tool the group used. We used it to plan the work, to research resources, to draft and edit the text of the proposal, and to check drafts against the paper. The group reviewed all content and is responsible for it. See Section 6 of `docs/milestone2/proposal.pdf`. TODO(Abdul): update this disclosure for the code and report at final submission.
 
 ## Research record
 
