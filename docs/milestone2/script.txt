@@ -3,7 +3,7 @@ Parallel Breadth First Search as Sparse Matrix Vector Products
 Group Vector
 Presenters: Abdul Rauf (slides 1 to 5 and the closing slide 10) and Saleh Mubashar (slides 6 to 9). Both answer questions on the whole project.
 Talk limit: 5 minutes. The slot is 10 minutes including questions.
-Sources: docs/milestone2/report.docx and docs/slides.pptx. No measured results exist yet.
+Sources: docs/report.docx and docs/slides.pptx. No measured results exist yet.
 
 
 1. TIMING TABLE
