@@ -145,7 +145,7 @@ The switch between push and pull is prior work, so the idea is not ours. Our con
 
 | Part | What we do | Result |
 |---|---|---|
-| OpenMP design | Push, pull and the switch on CSR and CSC arrays | Described in Section 4 of the proposal in `docs/proposal.pdf` |
+| OpenMP design | Push, pull and the switch on CSR and CSC arrays | Described in Section 4 of the proposal in `docs/milestone2/proposal.pdf` |
 | Scheduling study | Static against dynamic OpenMP scheduling on graphs with skewed degrees | TODO(Saleh): results of the schedule study |
 | Threshold tuning | Tuning of alpha and beta on our own graphs | TODO(Abdul): results of the threshold tuning |
 
@@ -156,10 +156,10 @@ parallel-bfs-spmv/
 |-- README.md                 exists: this file
 |-- docs/
 |   |-- PROJECT_CONTEXT.md    exists: project rules, scope and ownership
-|   |-- report.docx           exists: the Milestone 2 proposal, editable
-|   |-- proposal.pdf          exists: the Milestone 2 proposal as PDF
+|   |-- milestone2/report.docx   exists: the Milestone 2 proposal, editable
+|   |-- milestone2/proposal.pdf  exists: the Milestone 2 proposal as PDF
 |   |-- slides.pptx          exists: the final defense slides
-|   `-- script.txt            exists: the defense speaker script
+|   `-- milestone2/script.txt    exists: the defense speaker script
 |-- src/                      planned: C++17 source, one owner per file
 |   |-- common.h              planned: shared types and declarations (Abdul)
 |   |-- graph.cpp             planned: edge list reader, CSR and CSC builder (Abdul)
