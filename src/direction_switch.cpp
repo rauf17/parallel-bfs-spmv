@@ -126,9 +126,9 @@ DirectionSwitchResult direction_switch_bfs(const Graph& g, uint32_t source,
 
     while (frontier_size > 0) {
       if (dir == DIR_PUSH) {
+        omp_set_schedule(sched_kind, push_chunk);
 #pragma omp single
         {
-          omp_set_schedule(sched_kind, push_chunk);
           result.push_levels += 1;
         }
 
@@ -207,9 +207,9 @@ DirectionSwitchResult direction_switch_bfs(const Graph& g, uint32_t source,
         }
       } else {
         // DIR_PULL
+        omp_set_schedule(sched_kind, pull_word_chunk);
 #pragma omp single
         {
-          omp_set_schedule(sched_kind, pull_word_chunk);
           result.pull_levels += 1;
           next_nf = 0;
           next_mf = 0;
