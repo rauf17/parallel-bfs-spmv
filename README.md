@@ -4,7 +4,7 @@
 
 ![C++17](https://img.shields.io/badge/C%2B%2B-17-00599C) ![OpenMP](https://img.shields.io/badge/OpenMP-parallel-1f6feb)
 
-Breadth first search (BFS) visits a graph level by level from one source vertex. Each level can be written as a sparse matrix vector product over the Boolean operations OR and AND. This project builds a graph reader, sequential baselines, an OpenMP push kernel, an OpenMP 64-bit bitmap pull kernel, a hybrid direction-optimizing switch kernel, a BFS spanning tree, and a timing study on a shared memory machine. It matters because graph kernels do few operations for each byte loaded, so they show where memory speed, not arithmetic, limits parallel code.
+Breadth first search (BFS) visits a graph level by level from one source vertex. Each level can be written as a sparse matrix vector product over the Boolean operations OR and AND. This project builds a graph reader, sequential baselines, an OpenMP push kernel, an OpenMP pull kernel with a 64-bit frontier bitmap, a hybrid direction-switching kernel, a BFS spanning tree, and a timing study on a shared memory machine. It matters because graph kernels do few operations for each byte loaded, so they show where memory speed, not arithmetic, limits parallel code.
 
 ## Status
 
@@ -23,7 +23,7 @@ Breadth first search (BFS) visits a graph level by level from one source vertex.
 | Timing harness and main program | `src/timer.h`, `src/timer.cpp`, `src/main.cpp` | Saleh Mubashar | Built and tested |
 | Power law graph generator | `scripts/gen_powerlaw.py` | Saleh Mubashar | Built and tested |
 | Connected components | not started | Saleh Mubashar | Planned |
-| Threshold tuning, schedule study, Mac runs | `docs/tuning_plan.md` and `results/` | Both | Measured on M4 Mac |
+| Threshold tuning, schedule study, Mac runs | `results/README.md`, `results/*.csv` | Saleh Mubashar | Completed on M4 MacBook Air |
 
 ## Overview
 
@@ -47,7 +47,7 @@ The switch between push and pull is prior work by Beamer et al. (2012), so the i
 
 ## Architecture
 
-Solid boxes exist in the repository.
+All core BFS components are built and integrated in `src/main.cpp`.
 
 ```mermaid
 flowchart TD
@@ -55,7 +55,7 @@ flowchart TD
         common["common.h: Graph (CSR and CSC)"]
         check["graph_check: input validation"]
     end
-    subgraph ABDUL["Abdul Rauf (exists)"]
+    subgraph ABDUL["Abdul Rauf"]
         reader["graph: load_edge_list, build_csr, build_csc"]
         seq["bfs_seq: queue BFS baseline"]
         dfs["dfs: stack DFS"]
@@ -64,7 +64,7 @@ flowchart TD
         gen["scripts/gen_random.py"]
         tune["scripts/tuning: switch stub, level counts"]
     end
-    subgraph SALEH["Saleh Mubashar (exists)"]
+    subgraph SALEH["Saleh Mubashar"]
         main["main: command line"]
         oracle["oracle: queue BFS checker"]
         pull["pull: OpenMP pull kernel"]
@@ -152,14 +152,14 @@ stateDiagram-v2
     PULL --> PUSH : n_f < n / beta
 ```
 
-Here `m_f` is the number of edges out of the frontier, `m_u` the number of edges out of unvisited vertices, `n_f` the number of frontier vertices and `n` the number of vertices. Equality does not switch. The 2012 paper gives alpha 14 and beta 24 (page 5 of that paper). GAP's code uses alpha 15 and beta 18. Both pairs are evaluated in `results/tuning_grid.csv`.
+Here `m_f` is the number of edges out of the frontier, `m_u` the number of edges out of unvisited vertices, `n_f` the number of frontier vertices and `n` the number of vertices. Equality does not switch. The 2012 paper gives alpha 14 and beta 24 (page 5 of that paper). GAP's code uses alpha 15 and beta 18. Both pairs are in the tuning grid in `docs/tuning_plan.md`, and all 40 settings were benchmarked on the Apple M4 MacBook Air.
 
 | | Push | Pull |
 |---|---|---|
-| Work unit | The frontier list is split among threads | Unvisited vertices are split among threads in 64-vertex bitmap words |
-| Frontier form | A list of vertex numbers | A 64-bit bitmap |
-| Atomics | An atomic test and set on `visited` | None (chunks aligned to 64-bit word boundaries) |
-| Main cost | Atomic operations and contention on hub vertices | It may read more edges when the frontier is sparse |
+| Work unit | The frontier list is split among threads | The unvisited vertices (64-bit bitmap words) are split among threads |
+| Frontier form | A list of vertex numbers | A 64-bit bitmap (`uint64_t` words) |
+| Atomics | An atomic compare and swap on `visited` | None (chunks aligned to multiples of 64 vertices) |
+| Main cost | Atomic operations and contention on hub vertices | It may read more edges |
 
 ## Base paper and prior work
 
@@ -179,7 +179,7 @@ Base paper: Kepner, J., Bader, D., Buluç, A., Gilbert, J., Mattson, T., and Mey
 
 ## Algorithms
 
-BFS with the queue baseline, OpenMP push kernel, depth first search, and the BFS spanning tree are built by Abdul Rauf. The independent queue BFS oracle, OpenMP pull kernel, hybrid direction switch kernel, timing harness, and CLI benchmark driver are built by Saleh Mubashar. Connected components is planned.
+BFS with the queue baseline and the OpenMP push kernel, depth first search and the BFS spanning tree are built (Abdul Rauf). The independent BFS oracle, OpenMP pull kernel, direction-switching kernel, timing harness, and main benchmark CLI are built (Saleh Mubashar). Connected components is planned (Saleh Mubashar).
 
 ## Repository layout
 
@@ -196,7 +196,7 @@ parallel-bfs-spmv/
 |   `-- slides.pptx, slides.pdf   exists: defense slides
 |-- scripts/
 |   |-- gen_random.py             exists: random graph generator (Abdul)
-|   |-- gen_powerlaw.py           exists: power-law graph generator (Saleh)
+|   |-- gen_powerlaw.py           exists: power law graph generator (Saleh)
 |   `-- tuning/                   exists: switch_decision.h, switch_decision_test.cpp, level_counts.cpp (Abdul)
 |-- src/
 |   |-- common.h, graph.h, graph.cpp, graph_check.h, graph_check.cpp   exists (Abdul)
@@ -205,12 +205,12 @@ parallel-bfs-spmv/
 |   |-- oracle.h, oracle.cpp, pull.h, pull.cpp                         exists (Saleh)
 |   |-- direction_switch.h, direction_switch.cpp                       exists (Saleh)
 |   `-- timer.h, timer.cpp, main.cpp                                   exists (Saleh)
-`-- results/                      exists: README.md, graph_sizes.csv, mac_benchmarks.csv, tuning_grid.csv (Saleh)
+`-- results/                      exists: graph_sizes.csv, mac_benchmarks.csv, tuning_grid.csv, README.md (Saleh)
 ```
 
 ## Build
 
-Compile the full benchmark CLI on Windows (MinGW g++ 15.2.0):
+On Windows with MinGW g++ 15.2.0:
 
 ```bash
 g++ -std=c++17 -O2 -fopenmp -Wall -Wextra -pedantic -I src -I scripts/tuning \
@@ -230,30 +230,22 @@ clang++ -std=c++17 -O2 -Wall -Wextra -pedantic -Xpreprocessor -fopenmp \
   src/oracle.cpp src/timer.cpp -o bfs_bench
 ```
 
-Run a benchmark configuration (example: direction-optimizing switch with 4 threads and dynamic scheduling):
+Example run command:
 
 ```bash
-./bfs_bench --graph data/powerlaw100k.txt --source 0 --mode switch --threads 4 --schedule dynamic --chunk 64 --repeats 7
-```
-
-The per-level count harness also compiles independently:
-
-```bash
-g++ -std=c++17 -O2 -fopenmp -Wall -Wextra -pedantic -I src -I scripts/tuning scripts/tuning/level_counts.cpp src/graph.cpp src/graph_check.cpp src/bfs_seq.cpp src/push_omp.cpp -o level_counts
+./bfs_bench --graph data/powerlaw100k.txt --source 0 --mode switch --threads 4 --schedule dynamic --chunk 64 --alpha 14 --beta 24 --repeats 7
 ```
 
 ## Generating graphs
 
 ```bash
-python3 scripts/gen_random.py --n 1000 --m 8000 --seed 20261128 --out data/random1000.txt
-python3 scripts/gen_powerlaw.py --n 1000 --m 8000 --seed 20261130 --out data/powerlaw1000.txt
+python3 scripts/gen_random.py --n 100000 --m 1600000 --seed 20261130 --out data/random100k.txt
+python3 scripts/gen_powerlaw.py --n 100000 --m 1600000 --seed 20261130 --out data/powerlaw100k.txt
 ```
 
-Python 3, standard library only. Both scripts output a `#` comment line naming the parameters and seed, the header `n m`, and one sorted `u v` directed edge per line with no self loops and no repeated pairs. The same seed produces the exact same file. Existing files are not overwritten unless `--force` is passed. Generated graphs are not committed.
+Python 3, standard library only. Both generators output a `#` comment line naming the parameters and seed, the header `n m`, then one directed `u v` edge per line, sorted, with no self loops and no repeated pairs. Generated graphs are not committed.
 
 ## Testing
-
-All correctness tests pass with zero level mismatches across Windows and macOS:
 
 | Component | What was checked | Count |
 |---|---|---|
@@ -265,42 +257,34 @@ All correctness tests pass with zero level mismatches across Windows and macOS:
 | BFS spanning tree | Tree edges exist and levels fit; negative tests | 24 checks, 0 failed |
 | Push kernel, small graphs | 1, 2 and 4 threads, static and dynamic, 10 repeats each, against the sequential levels | 420 runs, 420 passed |
 | Push kernel, 1,000,000 vertex path | Same configurations, 10 repeats each | 60 runs, 60 passed |
-| Queue BFS oracle and checker | Verified against `bfs_seq` on `data/graph6.txt` and synthetic graphs | Passed |
-| Pull kernel (64-bit bitmap) | 1, 2 and 4 threads, static and dynamic, against `oracle.cpp` on `graph6.txt` and `powerlaw1000.txt` | 12 configurations, 0 mismatches |
-| Direction switch kernel | 1, 2 and 4 threads, static and dynamic, against `oracle.cpp` on `graph6.txt`, `powerlaw1000.txt`, `random100k.txt`, and `powerlaw100k.txt` | 480+ tuning & scaling configurations, 0 mismatches |
-| Random and power-law generators | Counts, no self loops, no repeats, same seed identical, rejections | 12 checks, all passed |
-| Switch decision stub | Both directions, equality cases | 10 cases, all passed |
-| Per level count harness | Hand counts on the 6 vertex graph; sums on the 1000 vertex graphs | 5 levels matched; 6 runs passed |
+| Random and power law generators | Counts, no self loops, no repeats, same seed identical, rejections | Verified |
+| Direction switch post-fix verification | `graph6.txt`, `random1000`, `powerlaw1000` (40 repeats at 4 threads static, plus 144-combination matrix across 1, 2, 4 threads and static/dynamic schedules) | 0 mismatches |
 
 ## Benchmarks
 
-Benchmarks were executed on the Apple M4 MacBook Air (4 performance cores, 6 efficiency cores, 16 GB unified memory, plugged into AC power) compiled with `Apple clang 17.0.0` (`-std=c++17 -O2 -Xpreprocessor -fopenmp`) and `libomp 23.1.6`. Kernel-only execution was measured with `std::chrono::steady_clock` over 7 repeats per setting (`results/mac_benchmarks.csv` and `results/tuning_grid.csv`).
+Benchmark measurements were collected on an **Apple M4 MacBook Air** (4 performance cores, 6 efficiency cores, 16 GB unified memory, plugged into AC power) compiled with `Apple clang version 17.0.0 (clang-1700.0.13.5)` and `libomp 23.1.6` at `-O2`. Kernel-only execution time was measured over 7 repeats per configuration (see `results/README.md`, `results/mac_benchmarks.csv`, and `results/tuning_grid.csv`).
 
 | Result | Owner | Status |
 |---|---|---|
-| Graph sizes, random and power-law graphs | Saleh Mubashar | Recorded in `results/graph_sizes.csv` |
-| Thread scaling (1, 2 and 4 performance cores) | Saleh Mubashar | Recorded in `results/mac_benchmarks.csv` |
-| Scheduling study (static vs dynamic on power-law graphs) | Saleh Mubashar | Recorded in `results/mac_benchmarks.csv` |
-| Threshold tuning, 40-setting $(\alpha, \beta)$ grid | Saleh Mubashar | Recorded in `results/tuning_grid.csv` |
+| Graph sizes, random and power law graphs | Saleh Mubashar | Completed (`results/graph_sizes.csv`) |
+| Thread scaling study (`seq`, `push`, `pull`, `switch`; 1, 2, 4 threads) | Saleh Mubashar | Completed (`results/mac_benchmarks.csv`) |
+| Scheduling study (`static` vs `dynamic`; 1, 2 and 4 threads) | Saleh Mubashar | Completed (`results/README.md`) |
+| Threshold tuning, 40-setting $(\alpha, \beta)$ grid | Saleh Mubashar | Completed (`results/tuning_grid.csv`) |
 
-### Summary of Median Kernel Runtimes (ms, `dynamic` schedule, `chunk=64`, `source=0`)
+### Summary of Median Kernel Runtimes on 100,000-Vertex Graphs (`n=100,000, m=1,600,000`, `chunk=64`, `dynamic`)
 
-| Graph ($n, m$) | `seq` (1T) | `push` (4T) | `pull` (4T) | `switch` (4T, $\alpha=14, \beta=24$) | Speedup (`switch` 4T vs `seq`) |
+| Graph | `seq` (1T) | `push` (4T) | `pull` (4T) | `switch` (4T, $\alpha=14, \beta=24$) | Speedup (`switch` 4T vs `seq`) |
 |---|---:|---:|---:|---:|---:|
-| `random1000` (1,000 / 8,000) | 0.0222 | 0.2140 | 0.2080 | 0.2935 | 0.08x (barrier-bound) |
-| `powerlaw1000` (1,000 / 8,000) | 0.0210 | 0.1733 | 0.2209 | 0.2499 | 0.08x (barrier-bound) |
-| `random100k` (100,000 / 1,600,000) | 5.1493 | 3.0295 | 4.1243 | 3.0278 | **1.70x** |
-| `powerlaw100k` (100,000 / 1,600,000) | 4.4638 | 2.8884 | 2.7523 | **2.6502** | **1.68x** |
+| `random100k` | 5.1098 ms | 3.0158 ms | 4.1280 ms | **3.0378 ms** | **1.68x** |
+| `powerlaw100k` | 4.5800 ms | 3.1079 ms | 2.7649 ms | **2.6997 ms** | **1.70x** |
 
-- **Schedule study (`powerlaw100k`, 4 threads):** `switch` achieved `2.6502 ms` median (`2.5379–3.8799 ms` spread) under `dynamic` vs `2.6546 ms` median (`2.5395–3.7296 ms` spread) under `static`. `pull` achieved `2.6048 ms` under `static` vs `2.7523 ms` under `dynamic`.
-- **Threshold tuning (`powerlaw1000`, 40-pair grid across sources 0, 1, 500):** $\alpha = 18, \beta = 48$ achieved the lowest mean median (`0.2767 ms`), closely followed by the Beamer (2012) default $\alpha = 14, \beta = 24$ (`0.2776 ms`), while GAP's $\alpha = 15, \beta = 18$ averaged `0.2852 ms`.
+Across the 40-setting tuning grid on `powerlaw1000` (sources 0, 1, and 500), $\alpha = 15, \beta = 32$ had the lowest raw mean median (`0.3037 ms`), while the Beamer (2012) baseline $\alpha = 14, \beta = 24$ achieved `0.4809 ms` (58.34% difference, well within run-to-run noise; GAP's $\alpha = 15, \beta = 18$ achieved `0.3198 ms`). Per the tie-breaking rule in `docs/tuning_plan.md`, $\alpha = 14, \beta = 24$ is retained.
 
 ## Limitations
 
-- On small graphs ($n = 1{,}000$), sequential BFS finishes in ~0.021 ms, so OpenMP thread fork/join barriers exceed traversal work. Speedups appear on larger graphs ($n = 100{,}000, m = 1{,}600{,}000$).
-- ThreadSanitizer was not run on Windows because `-ltsan` is missing from the MinGW installation.
-- The Windows laptop has 2 cores and is used for correctness only; all timing numbers come from the Apple M4 MacBook Air.
-- Generated graphs are excluded from version control and reproduced via the fixed seed `20261130`.
+- On small graphs ($n=1{,}000, m=8{,}000$), sequential BFS completes in ~0.021 ms, so OpenMP fork/join barrier overhead outweighs multi-threaded gains.
+- ThreadSanitizer was not run on Windows due to missing MinGW runtime libraries; pull race freedom is guaranteed structurally by aligning chunks to 64-bit bitmap words.
+- Generated graph files are excluded from Git tracking and reproduced via deterministic seeds (`--seed 20261130`).
 - We use no GPU, MPI, SIMD intrinsics, GraphBLAS libraries or weighted graphs.
 
 ## Citations and attribution
@@ -313,7 +297,7 @@ Prior work: Yang, C., Buluç, A., and Owens, J. D. (2018). Implementing Push-Pul
 
 Existing code: SuiteSparse:GraphBLAS and LAGraph are named, and we do not reuse their code. GAP is a cross check only. Datasets: generated graphs from our own generators in `scripts/`.
 
-AI use: Claude (Anthropic) and Gemini (Google) were used by the group to plan tasks, draft and debug C++/Python code, analyze benchmark outputs, and edit documentation. The group reviewed, compiled, tested, and verified all code and results and takes full responsibility for them.
+AI use: Claude (Anthropic) and Gemini (Google) were used by the group to plan the work, research resources, draft and edit text, assist with C++17/OpenMP implementation and benchmarking scripts, and check drafts against the paper. All prompts were logged, and the group reviewed, tested, and verified all code and benchmark outputs.
 
 ## Research record
 

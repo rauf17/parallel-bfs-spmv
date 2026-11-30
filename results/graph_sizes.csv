@@ -1,0 +1,6 @@
+graph,type,n,m,seed,generator
+data/graph6.txt,handcrafted,6,6,none,manual
+data/random1000.txt,random,1000,8000,20261130,scripts/gen_random.py
+data/powerlaw1000.txt,powerlaw,1000,8000,20261130,scripts/gen_powerlaw.py
+data/random100k.txt,random,100000,1600000,20261130,scripts/gen_random.py
+data/powerlaw100k.txt,powerlaw,100000,1600000,20261130,scripts/gen_powerlaw.py
