@@ -278,14 +278,14 @@ Benchmark measurements were collected on an **Apple M4 MacBook Air** (4 performa
 | `random100k` | 5.1098 ms | 3.0158 ms | 4.1280 ms | **3.0378 ms** | **1.68x** |
 | `powerlaw100k` | 4.5800 ms | 3.1079 ms | 2.7649 ms | **2.6997 ms** | **1.70x** |
 
-Across the 40-setting tuning grid on `powerlaw1000` (sources 0, 1, and 500), $\alpha = 15, \beta = 32$ had the lowest raw mean median (`0.3037 ms`), while the Beamer (2012) baseline $\alpha = 14, \beta = 24$ achieved `0.4809 ms` (58.34% difference, well within run-to-run noise; GAP's $\alpha = 15, \beta = 18$ achieved `0.3198 ms`). Per the tie-breaking rule in `docs/tuning_plan.md`, $\alpha = 14, \beta = 24$ is retained.
+Across the 40-setting tuning grid on `powerlaw1000` (sources 0, 1, and 500), $\alpha = 15, \beta = 32$ had the lowest raw mean median (`0.3037 ms`), while the Beamer (2012) baseline $\alpha = 14, \beta = 24$ achieved `0.4809 ms` (58.34% difference, well within run-to-run noise; GAP's $\alpha = 15, \beta = 18$ achieved `0.3198 ms`). Per the selection rule in `docs/tuning_plan.md` (lowest mean median on `powerlaw1000`), $\alpha = 15, \beta = 32$ (`0.3037 ms`) is the grid winner, though sub-millisecond runtimes on 1,000-vertex graphs exhibit high relative variance.
 
 ## Limitations
 
 - On small graphs ($n=1{,}000, m=8{,}000$), sequential BFS completes in ~0.021 ms, so OpenMP fork/join barrier overhead outweighs multi-threaded gains.
-- ThreadSanitizer was not run on Windows due to missing MinGW runtime libraries; pull race freedom is guaranteed structurally by aligning chunks to 64-bit bitmap words.
+- ThreadSanitizer was not run on Windows due to missing MinGW runtime libraries; ThreadSanitizer was not run on the benchmark build; pull updates disjoint 64-bit bitmap words per chunk to avoid concurrent writes to the same word.
 - Generated graph files are excluded from Git tracking and reproduced via deterministic seeds (`--seed 20261130`).
-- We use no GPU, MPI, SIMD intrinsics, GraphBLAS libraries or weighted graphs.
+- We use no GPU, MPI, SIMD intrinsics, GraphBLAS libraries, weighted graphs, memory bandwidth counters, or connected components implementation.
 
 ## Citations and attribution
 
@@ -297,7 +297,7 @@ Prior work: Yang, C., Buluç, A., and Owens, J. D. (2018). Implementing Push-Pul
 
 Existing code: SuiteSparse:GraphBLAS and LAGraph are named, and we do not reuse their code. GAP is a cross check only. Datasets: generated graphs from our own generators in `scripts/`.
 
-AI use: Claude (Anthropic) and Gemini (Google) were used by the group to plan the work, research resources, draft and edit text, assist with C++17/OpenMP implementation and benchmarking scripts, and check drafts against the paper. All prompts were logged, and the group reviewed, tested, and verified all code and benchmark outputs.
+AI use: Claude (Anthropic) and Gemini (Google) were used by the group to plan the work, research resources, draft and edit text, assist with C++17/OpenMP implementation and benchmarking scripts, and check drafts against the paper. The group reviewed, tested, and verified all code, text, and benchmark outputs.
 
 ## Research record
 
