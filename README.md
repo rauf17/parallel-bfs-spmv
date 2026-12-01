@@ -192,7 +192,7 @@ parallel-bfs-spmv/
 |   |-- tuning_plan.md            exists: grid and rule for alpha and beta
 |   |-- research/                 exists: 3 notes on the baselines
 |   |-- milestone2/               exists: proposal.pdf, report.docx, script.txt, README.md
-|   |-- final/                    exists: report_draft.md, README.md
+|   |-- final/                    exists: Vector_B_11_Final_Report.docx, README.md
 |   `-- slides.pptx, slides.pdf   exists: defense slides
 |-- scripts/
 |   |-- gen_random.py             exists: random graph generator (Abdul)
