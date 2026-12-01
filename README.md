@@ -191,9 +191,8 @@ parallel-bfs-spmv/
 |   |-- PROJECT_CONTEXT.md        exists: rules, scope, ownership
 |   |-- tuning_plan.md            exists: grid and rule for alpha and beta
 |   |-- research/                 exists: 3 notes on the baselines
-|   |-- milestone2/               exists: proposal.pdf, report.docx, script.txt, README.md
-|   |-- final/                    exists: Vector_B_11_Final_Report.docx, README.md
-|   `-- slides.pptx, slides.pdf   exists: defense slides
+|   |-- milestone2/               exists: proposal.pdf, report.docx, script.txt, slides.pptx, slides.pdf, README.md
+|   `-- final/                    exists: Vector_B_11_Final_Report.docx, Vector_B_11_Presentation.pptx and .pdf, README.md
 |-- scripts/
 |   |-- gen_random.py             exists: random graph generator (Abdul)
 |   |-- gen_powerlaw.py           exists: power law graph generator (Saleh)
