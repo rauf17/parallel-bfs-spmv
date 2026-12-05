@@ -53,6 +53,6 @@ Evaluated all 40 $(\alpha, \beta)$ pairs from `docs/tuning_plan.md` across sourc
 - **Lowest raw mean median on `powerlaw1000`:** $\alpha = 15, \beta = 32$ (**0.3037 ms** on `powerlaw1000`, **0.4046 ms** on `random1000`)
 - **Paper baseline ($\alpha = 14, \beta = 24$):** **0.4809 ms** on `powerlaw1000`, **0.3163 ms** on `random1000`
 - **GAP reference ($\alpha = 15, \beta = 18$):** **0.3198 ms** on `powerlaw1000`, **0.3888 ms** on `random1000`
-- **Selected values per `docs/tuning_plan.md`:** $\alpha = 14, \beta = 24$ (within 58.34% of the raw grid minimum—well inside run-to-run variance on 1,000-vertex graphs, so the tie-breaking rule selects the Beamer 2012 baseline).
+- **Selected values per `docs/tuning_plan.md`:** $\alpha = 15, \beta = 32$ (the lowest mean median on `powerlaw1000`; run-to-run variance on 1,000-vertex graphs is high).
 
 Full raw measurements are stored in `results/mac_benchmarks.csv` and `results/tuning_grid.csv`.
