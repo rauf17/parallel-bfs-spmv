@@ -235,6 +235,26 @@ Example run command:
 ./bfs_bench --graph data/powerlaw100k.txt --source 0 --mode switch --threads 4 --schedule dynamic --chunk 64 --alpha 14 --beta 24 --repeats 7
 ```
 
+## Expected output
+
+Run on the committed 6 vertex graph, with the program built as above:
+
+```bash
+./bfs_bench --graph data/graph6.txt --source 0 --mode switch --threads 4 --schedule dynamic --chunk 64 --alpha 14 --beta 24 --repeats 7
+```
+
+Output of a real run on the Windows laptop (MinGW g++ 15.2.0). The timing values change from run to run and from machine to machine, and the other lines do not:
+
+```text
+Graph:     data/graph6.txt (n=6, m=6)
+Mode:      switch | threads=4 | schedule=dynamic | chunk=64
+Visited:   6/6 (verified against oracle)
+Switch:    alpha=14, beta=24 (push_levels=1, pull_levels=4)
+Timing (7 runs): min=0.9957 ms, median=1.0312 ms, max=5.8396 ms
+```
+
+`--repeats` must be at least 5. The default is 5, and the program stops with an error for a smaller value.
+
 ## Generating graphs
 
 ```bash
@@ -243,6 +263,46 @@ python3 scripts/gen_powerlaw.py --n 100000 --m 1600000 --seed 20261130 --out dat
 ```
 
 Python 3, standard library only. Both generators output a `#` comment line naming the parameters and seed, the header `n m`, then one directed `u v` edge per line, sorted, with no self loops and no repeated pairs. Generated graphs are not committed.
+
+## Reproducing the results CSVs
+
+Run these from the repository root after building `bfs_bench`. The graphs with 1,000 and with 100,000 vertices are generated with `scripts/gen_random.py` and `scripts/gen_powerlaw.py` and are not committed. The commands write new files, so the committed CSVs are not overwritten.
+
+```bash
+python3 scripts/gen_random.py   --n 1000   --m 8000    --seed 20261130 --out data/random1000.txt
+python3 scripts/gen_powerlaw.py --n 1000   --m 8000    --seed 20261130 --out data/powerlaw1000.txt
+python3 scripts/gen_random.py   --n 100000 --m 1600000 --seed 20261130 --out data/random100k.txt
+python3 scripts/gen_powerlaw.py --n 100000 --m 1600000 --seed 20261130 --out data/powerlaw100k.txt
+
+HEADER=graph,n,m,source,mode,threads,schedule,chunk,alpha,beta,repeats,min_ms,median_ms,max_ms,visited,push_levels,pull_levels
+
+# results/mac_benchmarks.csv (76 rows)
+echo "$HEADER" > results/rerun_mac_benchmarks.csv
+for g in random1000 powerlaw1000 random100k powerlaw100k; do
+  ./bfs_bench --graph data/$g.txt --mode seq --threads 1 --repeats 7 --csv >> results/rerun_mac_benchmarks.csv
+  for m in push pull switch; do
+    for t in 1 2 4; do
+      for s in static dynamic; do
+        ./bfs_bench --graph data/$g.txt --mode $m --threads $t --schedule $s --chunk 64 --alpha 14 --beta 24 --repeats 7 --csv >> results/rerun_mac_benchmarks.csv
+      done
+    done
+  done
+done
+
+# results/tuning_grid.csv (240 rows)
+echo "$HEADER" > results/rerun_tuning_grid.csv
+for g in powerlaw1000 random1000; do
+  for a in 8 10 12 14 15 18 20 24; do
+    for b in 12 18 24 32 48; do
+      for src in 0 1 500; do
+        ./bfs_bench --graph data/$g.txt --source $src --mode switch --threads 4 --schedule dynamic --chunk 64 --alpha $a --beta $b --repeats 7 --csv >> results/rerun_tuning_grid.csv
+      done
+    done
+  done
+done
+```
+
+The timing columns (`min_ms`, `median_ms`, `max_ms`) depend on the machine. The committed values were measured on the Apple M4 MacBook Air. The other columns should match the committed files, ignoring row order.
 
 ## Testing
 
@@ -296,13 +356,13 @@ Prior work: Yang, C., Buluç, A., and Owens, J. D. (2018). Implementing Push-Pul
 
 Existing code: SuiteSparse:GraphBLAS and LAGraph are named, and we do not reuse their code. GAP is a cross check only. Datasets: generated graphs from our own generators in `scripts/`.
 
-AI use: Claude (Anthropic) and Gemini (Google) were used by the group to plan the work, research resources, draft and edit text, assist with C++17/OpenMP implementation and benchmarking scripts, and check drafts against the paper. The group reviewed, tested, and verified all code, text, and benchmark outputs.
+AI use: Claude (Anthropic) and Gemini (Google) were used by the group to plan the work, research resources, write and edit text, assist with C++17/OpenMP implementation and benchmarking scripts, and check the text against the paper. The group reviewed, tested, and verified all code, text, and benchmark outputs.
 
 ## Research record
 
 Notes on the baselines are in `docs/research/`: [01_baseline_survey.md](docs/research/01_baseline_survey.md) (GAP and LAGraph, with commit hashes and licences), [02_bfs_baseline_plan.md](docs/research/02_bfs_baseline_plan.md) (plan for the BFS baseline, DFS and the spanning tree) and [03_bfs_baseline_check.md](docs/research/03_bfs_baseline_check.md) (correctness check of GAP's BFS on Windows).
 
-The earlier Milestone 2 documents are in [docs/milestone2/](docs/milestone2/README.md), and the final report draft is in [docs/final/](docs/final/README.md).
+The earlier Milestone 2 documents are in [docs/milestone2/](docs/milestone2/README.md), and the final report is in [docs/final/](docs/final/README.md).
 
 ## License
 
